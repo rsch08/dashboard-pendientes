@@ -120,8 +120,10 @@ export const ops = {
     conProyecto(d, projectId, (p) => ({ ...p, tasks: p.tasks.filter((t) => t.id !== taskId) })),
 
   // Para tareas sin subtareas: marcar = pasar a Hecho.
-  alternarTarea: (projectId, taskId) => (d) =>
-    conTarea(d, projectId, taskId, (t) => sinSugerida({ ...t, done: !t.done }), { tocar: true }),
+  // Recibe el valor final (no "invierte"): al guardar, la op se reaplica sobre
+  // el archivo de Drive, y si allá ya estaba distinto, invertir lo regresaría.
+  marcarTarea: (projectId, taskId, done) => (d) =>
+    conTarea(d, projectId, taskId, (t) => sinSugerida({ ...t, done }), { tocar: true }),
 
   agregarSubtarea: (projectId, taskId, title) => (d) =>
     conTarea(d, projectId, taskId, (t) => ({
@@ -129,14 +131,14 @@ export const ops = {
       subtasks: [...(t.subtasks ?? []), { id: nuevoId(), title, done: false }],
     })),
 
-  alternarSubtarea: (projectId, taskId, subId) => (d) =>
+  marcarSubtarea: (projectId, taskId, subId, done) => (d) =>
     conTarea(
       d,
       projectId,
       taskId,
       (t) => ({
         ...t,
-        subtasks: t.subtasks.map((s) => (s.id === subId ? sinSugerida({ ...s, done: !s.done }) : s)),
+        subtasks: t.subtasks.map((s) => (s.id === subId ? sinSugerida({ ...s, done }) : s)),
       }),
       { tocar: true },
     ),
