@@ -9,7 +9,8 @@ los muestra. Ver `SPEC.md` para el spec original.
 
 - React + Vite + Tailwind, PWA instalable (pensada para el Galaxy Z Fold).
 - Google Drive como almacenamiento: `Pendientes Casta/pendientes.json`.
-- Inicio de sesión con Google (solo Client ID público). Sin backend, sin secretos.
+- Inicio de sesión con Google. Dos funciones de Vercel (`api/google/`) guardan
+  la sesión en una cookie cifrada para no volver a pedir permiso.
 - Deploy en Vercel.
 
 ## Datos en Drive
@@ -59,7 +60,26 @@ En el proyecto de Google Cloud del Client ID:
 
 ## Deploy en Vercel
 
-Framework preset **Vite**. No requiere variables de entorno.
+Framework preset **Vite**.
+
+### Sesión de Google que no caduca
+
+Sin servidor, Google solo da un acceso de ~1 hora. Para que la app se quede
+conectada, `api/google/token.js` cambia el código de la primera ventana por un
+refresh token y lo guarda cifrado en una cookie httpOnly; `api/google/renovar.js`
+lo usa para pedir accesos nuevos en silencio cada vez que se abre la app.
+
+Requiere, una sola vez:
+
+1. En Vercel → Settings → Environment Variables: `GOOGLE_CLIENT_SECRET` con el
+   client secret del cliente OAuth "Pendientes web" (Google Cloud → Google Auth
+   Platform → Clientes). Volver a desplegar.
+2. En Google Auth Platform → Público (Audience): **Publicar la app** (pasar de
+   "Prueba" a "Producción"). En modo de prueba Google invalida el refresh token
+   a los 7 días. Seguirá saliendo el aviso de "app no verificada", solo la
+   primera vez.
+
+Sin `GOOGLE_CLIENT_SECRET` la app sigue funcionando con el token de 1 hora.
 
 ## Efecto "oxidado"
 
