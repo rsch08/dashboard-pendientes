@@ -52,7 +52,7 @@ export default function TareaItem({ projectId, task, esSiguiente, abierta, onAlt
             type="checkbox"
             checked={task.done}
             disabled={!puedeEditar}
-            onChange={() => accion(ops.alternarTarea(projectId, task.id))}
+            onChange={(e) => accion(ops.marcarTarea(projectId, task.id, e.target.checked))}
             className="mt-0.5 w-4 h-4 accent-emerald-600 shrink-0"
           />
         )}
@@ -98,7 +98,7 @@ export default function TareaItem({ projectId, task, esSiguiente, abierta, onAlt
                     type="checkbox"
                     checked={s.done}
                     disabled={!puedeEditar}
-                    onChange={() => accion(ops.alternarSubtarea(projectId, task.id, s.id))}
+                    onChange={(e) => accion(ops.marcarSubtarea(projectId, task.id, s.id, e.target.checked))}
                     className="mt-0.5 w-4 h-4 accent-emerald-600 shrink-0"
                   />
                   <span className={`flex-1 text-sm tachable ${s.done ? 'tachado text-slate-400' : 'text-slate-700'}`}>
